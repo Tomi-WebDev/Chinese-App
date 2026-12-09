@@ -31,6 +31,10 @@ import Lesson18 from './pages/Lessons/Lesson18.jsx';
 import Lesson19 from './pages/Lessons/Lesson19.jsx';
 import Lesson20 from './pages/Lessons/Lesson20.jsx';
 import Lesson21 from './pages/Lessons/Lesson21.jsx';
+import Lesson22 from './pages/Lessons/Lesson22.jsx';
+import Lesson23 from './pages/Lessons/Lesson23.jsx';
+import Lesson24 from './pages/Lessons/Lesson24.jsx';
+import Lesson25 from './pages/Lessons/Lesson25.jsx';
 import LatestLesson from './pages/Lessons/LatestLesson.jsx';
 import Test1 from './pages/Lessons/Test1.jsx';
 import Sentences1 from './pages/Lessons/Sentences1.jsx';
@@ -139,6 +143,10 @@ function App() {
           <Route path='/lesson-19' element={<Lesson19 />}/>
           <Route path='/lesson-20' element={<Lesson20 />}/>
           <Route path='/lesson-21' element={<Lesson21 />}/>
+          <Route path='/lesson-22' element={<Lesson22 />}/>
+          <Route path='/lesson-23' element={<Lesson23 />}/>
+          <Route path='/lesson-24' element={<Lesson24 />}/>
+          <Route path='/lesson-25' element={<Lesson25 />}/>
           <Route path='/latest-lesson' element={<LatestLesson />}/>
           <Route path='/test-1' element={<Test1 />}/>
           <Route path='/sentences-1' element={<Sentences1 />}/>

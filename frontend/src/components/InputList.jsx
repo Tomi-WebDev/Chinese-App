@@ -29,6 +29,18 @@ const InputList = (props) => {
         "/lesson-11",
         "/lesson-12",
         "/lesson-13",
+        "/lesson-14",
+        "/lesson-15",
+        "/lesson-16",
+        "/lesson-17",
+        "/lesson-18",
+        "/lesson-19",
+        "/lesson-20",
+        "/lesson-21",
+        "/lesson-22",
+        "/lesson-23",
+        "/lesson-24",
+        "/lesson-25",
         "/test-1",
     ];
     const currentLessonIndex = lessonRoutes.indexOf(location.pathname);

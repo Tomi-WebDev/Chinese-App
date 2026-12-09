@@ -95,7 +95,10 @@ const First100Words = ({ lessonVocabulary }) => {
   const [flashcardOrder, setFlashcardOrder] = useState([]);
   const [reverseFlashcards, setReverseFlashcards] = useState(false);
   const flashcardLessonRoutes = [
-    ...Array.from({ length: 12 }, (_, index) => `/lesson-${index + 1}`),
+    ...Array.from({ length: 22 }, (_, index) => `/lesson-${index + 1}`),
+    "/lesson-23",
+    "/lesson-24",
+    "/lesson-25",
     "/test-1",
   ];
   const currentFlashcardLessonIndex = flashcardLessonRoutes.indexOf(location.pathname);

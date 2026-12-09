@@ -63,8 +63,12 @@ const lessons = [
   { name: "Урок 19", description: "可以试试吗", path: "/lesson-19", accent: "blue" },
   { name: "Урок 20", description: "祝你生日快乐", path: "/lesson-20", accent: "green" },
   { name: "Урок 21", description: "我们明天七点一刻出发", path: "/lesson-21", accent: "orange" },
+  { name: "Урок 22", description: "我打算请老师教我京剧", path: "/lesson-22", accent: "violet" },
+  { name: "Урок 23", description: "学校里边有银行吗", path: "/lesson-23", accent: "blue" },
+  { name: "Урок 24", description: "我想学太极拳，会", path: "/lesson-24", accent: "green" },
+  { name: "Урок 25", description: "他学得很好", path: "/lesson-25", accent: "orange" },
   { name: "1-ви Урок (Нов Учебник)", description: "现在，跟，一起，咱们，走，常（常）。。。", path: "/latest-lesson", accent: "orange" },
-  { name: "Тест 1", description: "Уроци 1 до 21", path: "/test-1", accent: "green" },
+  { name: "Тест 1", description: "Уроци 1 до 25", path: "/test-1", accent: "green" },
   { name: "Изречения 1", description: "Изреченията (недовършен)", path: "/sentences-1", accent: "blue" },
   { name: "Екстра 1", description: "Предмети, Плодове, Части на тялото", path: "/extra-1", accent: "violet" },
 ];
