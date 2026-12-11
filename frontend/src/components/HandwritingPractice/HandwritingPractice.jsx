@@ -189,41 +189,51 @@ const HandwritingPractice = ({ vocabulary }) => {
             <h1 id="handwriting-title">Write the Chinese</h1>
             <p className="handwriting-prompt">
                 Write the character for <strong>{currentWord.secondLang}</strong>
-                <span>{currentWord.pinyin}</span>
             </p>
-            <div
-                className="handwriting-hint"
-                aria-label={`Hint: ${target}`}
-                aria-hidden={showGuide ? "false" : "true"}
-            >
-                {showGuide ? target : ""}
+            <div className="handwriting-main">
+                <div className="handwriting-guide-panel">
+                    <span
+                        className="handwriting-pinyin"
+                        aria-hidden={showGuide ? "false" : "true"}
+                    >
+                        {showGuide ? currentWord.pinyin : ""}
+                    </span>
+                    <div
+                        className="handwriting-hint"
+                        aria-label={`Hint: ${target}`}
+                        aria-hidden={showGuide ? "false" : "true"}
+                    >
+                        {showGuide ? target : ""}
+                    </div>
+                    <button
+                        type="button"
+                        className="handwriting-guide-button"
+                        aria-pressed={showGuide}
+                        onClick={() => setShowGuide((visible) => !visible)}
+                    >
+                        {showGuide ? "Hide guide" : "Show guide"}
+                    </button>
+                </div>
+                <div className="handwriting-canvas">
+                    <canvas
+                        ref={canvasRef}
+                        className="handwriting-drawing"
+                        width={CANVAS_WIDTH}
+                        height={CANVAS_HEIGHT}
+                        aria-label="Drawing area. Write the Chinese character."
+                        onPointerDown={startDrawing}
+                        onPointerMove={draw}
+                        onPointerUp={stopDrawing}
+                        onPointerCancel={stopDrawing}
+                    />
+                </div>
             </div>
-            <div className="handwriting-canvas">
-                <canvas
-                    ref={canvasRef}
-                    className="handwriting-drawing"
-                    width={CANVAS_WIDTH}
-                    height={CANVAS_HEIGHT}
-                    aria-label="Drawing area. Trace the pale Chinese character with your finger or mouse."
-                    onPointerDown={startDrawing}
-                    onPointerMove={draw}
-                    onPointerUp={stopDrawing}
-                    onPointerCancel={stopDrawing}
-                />
-            </div>
-            <p className="handwriting-instructions">Trace the pale guide, then check your writing.</p>
+            <p className="handwriting-instructions">Use the hint, then check your writing.</p>
             <div className="handwriting-controls">
                 <button type="button" onClick={clearWriting}>Clear</button>
                 <button type="button" onClick={handleCheck}>Check</button>
                 <button type="button" onClick={handleNext}>Next word</button>
                 <button type="button" onClick={handleShuffle}>Shuffle words</button>
-                <button
-                    type="button"
-                    aria-pressed={showGuide}
-                    onClick={() => setShowGuide((visible) => !visible)}
-                >
-                    {showGuide ? "Hide guide" : "Show guide"}
-                </button>
             </div>
             <p className="handwriting-feedback" aria-live="polite">{feedback}</p>
         </section>
