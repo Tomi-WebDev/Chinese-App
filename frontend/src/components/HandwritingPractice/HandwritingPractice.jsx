@@ -30,78 +30,93 @@ const checkWriting = (canvas, target) => {
     const targetContext = targetCanvas.getContext("2d");
     drawTarget(targetContext, target, "#000");
     const targetPixels = targetContext.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).data;
-    const step = 3;
-    const radius = 5;
-    let writingPixels = 0;
-    let alignedWritingPixels = 0;
-    let targetPixelsNearWriting = 0;
-    let targetPixelCount = 0;
 
-    for (let y = 0; y < CANVAS_HEIGHT; y += step) {
-        for (let x = 0; x < CANVAS_WIDTH; x += step) {
-            const pixelIndex = (y * CANVAS_WIDTH + x) * 4 + 3;
-            if (writing[pixelIndex] > 80) {
-                writingPixels += 1;
-                let nearTarget = false;
-                for (let offsetY = -radius; offsetY <= radius && !nearTarget; offsetY += 1) {
-                    for (let offsetX = -radius; offsetX <= radius; offsetX += 1) {
-                        const targetX = x + offsetX * step;
-                        const targetY = y + offsetY * step;
-                        if (
-                            targetX >= 0 &&
-                            targetX < CANVAS_WIDTH &&
-                            targetY >= 0 &&
-                            targetY < CANVAS_HEIGHT &&
-                            targetPixels[(targetY * CANVAS_WIDTH + targetX) * 4 + 3] > 0
-                        ) {
-                            nearTarget = true;
-                            break;
-                        }
-                    }
-                }
-                if (nearTarget) alignedWritingPixels += 1;
-            }
+    const getInkBounds = (pixels) => {
+        let left = CANVAS_WIDTH;
+        let top = CANVAS_HEIGHT;
+        let right = -1;
+        let bottom = -1;
+        let inkPixelCount = 0;
 
-            if (targetPixels[pixelIndex] > 0) {
-                targetPixelCount += 1;
-                let nearWriting = false;
-                for (let offsetY = -radius; offsetY <= radius && !nearWriting; offsetY += 1) {
-                    for (let offsetX = -radius; offsetX <= radius; offsetX += 1) {
-                        const writingX = x + offsetX * step;
-                        const writingY = y + offsetY * step;
-                        if (
-                            writingX >= 0 &&
-                            writingX < CANVAS_WIDTH &&
-                            writingY >= 0 &&
-                            writingY < CANVAS_HEIGHT &&
-                            writing[(writingY * CANVAS_WIDTH + writingX) * 4 + 3] > 80
-                        ) {
-                            nearWriting = true;
-                            break;
-                        }
-                    }
+        for (let y = 0; y < CANVAS_HEIGHT; y += 1) {
+            for (let x = 0; x < CANVAS_WIDTH; x += 1) {
+                if (pixels[(y * CANVAS_WIDTH + x) * 4 + 3] > 80) {
+                    inkPixelCount += 1;
+                    left = Math.min(left, x);
+                    top = Math.min(top, y);
+                    right = Math.max(right, x);
+                    bottom = Math.max(bottom, y);
                 }
-                if (nearWriting) targetPixelsNearWriting += 1;
             }
         }
+
+        return inkPixelCount >= 80 ? { left, top, right, bottom } : null;
+    };
+
+    const normalizeInk = (pixels, bounds) => {
+        const gridSize = 32;
+        const grid = new Uint8Array(gridSize * gridSize);
+        const width = bounds.right - bounds.left + 1;
+        const height = bounds.bottom - bounds.top + 1;
+        const scale = Math.min(gridSize / width, gridSize / height);
+        const renderedWidth = width * scale;
+        const renderedHeight = height * scale;
+        const offsetX = (gridSize - renderedWidth) / 2;
+        const offsetY = (gridSize - renderedHeight) / 2;
+
+        for (let y = bounds.top; y <= bounds.bottom; y += 2) {
+            for (let x = bounds.left; x <= bounds.right; x += 2) {
+                if (pixels[(y * CANVAS_WIDTH + x) * 4 + 3] > 80) {
+                    const gridX = Math.floor((x - bounds.left) * scale + offsetX);
+                    const gridY = Math.floor((y - bounds.top) * scale + offsetY);
+                    if (gridX >= 0 && gridX < gridSize && gridY >= 0 && gridY < gridSize) {
+                        grid[gridY * gridSize + gridX] = 1;
+                    }
+                }
+            }
+        }
+
+        return grid;
+    };
+
+    const writingBounds = getInkBounds(writing);
+    const targetBounds = getInkBounds(targetPixels);
+    if (!writingBounds || !targetBounds) return false;
+
+    const writingGrid = normalizeInk(writing, writingBounds);
+    const targetGrid = normalizeInk(targetPixels, targetBounds);
+    let intersection = 0;
+    let writingInkCount = 0;
+    let targetInkCount = 0;
+
+    for (let index = 0; index < writingGrid.length; index += 1) {
+        if (writingGrid[index]) writingInkCount += 1;
+        if (targetGrid[index]) targetInkCount += 1;
+        if (writingGrid[index] && targetGrid[index]) intersection += 1;
     }
 
-    return (
-        writingPixels >= 40 &&
-        alignedWritingPixels / writingPixels >= 0.75 &&
-        targetPixelsNearWriting / targetPixelCount >= 0.12
-    );
+    const union = writingInkCount + targetInkCount - intersection;
+    const iou = union ? intersection / union : 0;
+    const targetRecall = targetInkCount ? intersection / targetInkCount : 0;
+    const writingPrecision = writingInkCount ? intersection / writingInkCount : 0;
+
+    return iou >= 0.28 && targetRecall >= 0.42 && writingPrecision >= 0.38;
 };
 
 const HandwritingPractice = ({ vocabulary }) => {
     const canvasRef = useRef(null);
     const isDrawingRef = useRef(false);
+    const [orderedVocabulary, setOrderedVocabulary] = useState(vocabulary);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [feedback, setFeedback] = useState("");
     const [showGuide, setShowGuide] = useState(true);
-    const currentWord = vocabulary[currentIndex];
+    const currentWord = orderedVocabulary[currentIndex];
     const target = currentWord.firstLang;
-    const fontSize = Math.min(190, 280 / target.length);
+
+    useEffect(() => {
+        setOrderedVocabulary(vocabulary);
+        setCurrentIndex(0);
+    }, [vocabulary]);
 
     useEffect(() => {
         const context = canvasRef.current.getContext("2d");
@@ -151,7 +166,22 @@ const HandwritingPractice = ({ vocabulary }) => {
     };
 
     const handleNext = () => {
-        setCurrentIndex((index) => (index + 1) % vocabulary.length);
+        setCurrentIndex((index) => (index + 1) % orderedVocabulary.length);
+    };
+
+    const handleShuffle = () => {
+        setOrderedVocabulary((words) => {
+            const shuffledWords = [...words];
+            for (let index = shuffledWords.length - 1; index > 0; index -= 1) {
+                const randomIndex = Math.floor(Math.random() * (index + 1));
+                [shuffledWords[index], shuffledWords[randomIndex]] = [
+                    shuffledWords[randomIndex],
+                    shuffledWords[index],
+                ];
+            }
+            return shuffledWords;
+        });
+        setCurrentIndex(0);
     };
 
     return (
@@ -161,17 +191,14 @@ const HandwritingPractice = ({ vocabulary }) => {
                 Write the character for <strong>{currentWord.secondLang}</strong>
                 <span>{currentWord.pinyin}</span>
             </p>
+            <div
+                className="handwriting-hint"
+                aria-label={`Hint: ${target}`}
+                aria-hidden={showGuide ? "false" : "true"}
+            >
+                {showGuide ? target : ""}
+            </div>
             <div className="handwriting-canvas">
-                <span
-                    className="handwriting-guide"
-                    aria-hidden="true"
-                    style={{
-                        fontSize: `${fontSize}px`,
-                        visibility: showGuide ? "visible" : "hidden",
-                    }}
-                >
-                    {target}
-                </span>
                 <canvas
                     ref={canvasRef}
                     className="handwriting-drawing"
@@ -189,6 +216,7 @@ const HandwritingPractice = ({ vocabulary }) => {
                 <button type="button" onClick={clearWriting}>Clear</button>
                 <button type="button" onClick={handleCheck}>Check</button>
                 <button type="button" onClick={handleNext}>Next word</button>
+                <button type="button" onClick={handleShuffle}>Shuffle words</button>
                 <button
                     type="button"
                     aria-pressed={showGuide}
